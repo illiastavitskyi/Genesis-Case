@@ -10,6 +10,5 @@ type Subscription struct {
 
 type Token struct {
 	ID             string
-	Email          string
-	RepositoryLink string
+	SubscriptionID int
 }
