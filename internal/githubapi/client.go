@@ -1,6 +1,8 @@
 package githubapi
 
-import "net/http"
+import (
+	"net/http"
+)
 
 type GithubClient struct {
 	httpClient *http.Client
@@ -8,4 +10,18 @@ type GithubClient struct {
 }
 
 type Response struct {
+}
+
+type Request struct {
+	url   string
+	owner string
+	repo  string
+}
+
+func Create(token string) *GithubClient {
+	return &GithubClient{
+		token:      token,
+		httpClient: &http.Client{},
+	}
+
 }
