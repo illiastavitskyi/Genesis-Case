@@ -11,7 +11,9 @@ type GithubClient struct {
 	token      string
 }
 
-type Response struct {
+type Release struct {
+	TagName     string `json:"tag_name"`
+	PublishedAt string `json:"published_at"`
 }
 
 type Request struct {
@@ -28,7 +30,7 @@ func Create(token string) *GithubClient {
 
 }
 
-func (c *GithubClient) GetLastData(owner string, repo string) (*Response, error) {
+func (c *GithubClient) GetLastData(owner string, repo string) (*Release, error) {
 
 	link := fmt.Sprintf("https://api.github.com/repos/%s/%s/releases/latest", owner, repo)
 
@@ -57,6 +59,7 @@ func (c *GithubClient) GetLastData(owner string, repo string) (*Response, error)
 	defer resp.Body.Close()
 
 	//var response Response
+
 	return nil, nil
 
 }
