@@ -2,9 +2,9 @@
 
 CREATE TABLE IF NOT EXISTS subscriptions (
     id INT  GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    repository_link TEXT NOT NULL,
-    user_email TEXT NOT NULL,
-    last_seen_tag TEXT NOT NULL,
+    repository TEXT NOT NULL,
+    email TEXT NOT NULL,
+    last_seen_tag TEXT NOT NULL DEFAULT '',
     confirmed BOOLEAN DEFAULT FALSE
 	
 );
