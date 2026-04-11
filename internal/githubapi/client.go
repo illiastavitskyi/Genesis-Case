@@ -1,6 +1,8 @@
 package githubapi
 
 import (
+	"fmt"
+	"log"
 	"net/http"
 )
 
@@ -23,5 +25,38 @@ func Create(token string) *GithubClient {
 		token:      token,
 		httpClient: &http.Client{},
 	}
+
+}
+
+func (c *GithubClient) GetLastData(owner string, repo string) (*Response, error) {
+
+	link := fmt.Sprintf("https://api.github.com/repos/%s/%s/releases/latest", owner, repo)
+
+	req, err := http.NewRequest("GET", link, nil)
+	if err != nil {
+		log.Println(err)
+		return nil, err
+	}
+
+	req.Header.Set("Accept", "application/vnd.github+json")
+
+	if c.token != " " {
+		req.Header.Set("Authorization", "Bearer"+c.token)
+
+	}
+
+	req.Header.Set("User-Agent", "CallGate")
+
+	resp, err := c.httpClient.Do(req)
+
+	if err != nil {
+		log.Println(err)
+		return nil, err
+	}
+
+	defer resp.Body.Close()
+
+	//var response Response
+	return nil, nil
 
 }
