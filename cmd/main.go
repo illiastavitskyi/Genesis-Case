@@ -1,12 +1,22 @@
 package main
 
 import (
-	"log"
-	"net/http"
+	"fmt"
+	"se-case/internal/githubapi"
 )
 
 func main() {
 
-	err := http.ListenAndServe(":8080", nil)
-	log.Fatal(err)
+	client := githubapi.Create("")
+
+	release, err := client.GetLastData("cli", "cli")
+	if err != nil {
+		fmt.Println(err)
+	}
+
+	fmt.Print(release.PublishedAt, release.TagName)
+
+	//err = http.ListenAndServe(":8080", nil)
+	//log.Fatal(err)
+
 }

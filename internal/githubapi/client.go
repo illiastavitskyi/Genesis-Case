@@ -1,6 +1,7 @@
 package githubapi
 
 import (
+	"encoding/json"
 	"fmt"
 	"log"
 	"net/http"
@@ -42,8 +43,8 @@ func (c *GithubClient) GetLastData(owner string, repo string) (*Release, error) 
 
 	req.Header.Set("Accept", "application/vnd.github+json")
 
-	if c.token != " " {
-		req.Header.Set("Authorization", "Bearer"+c.token)
+	if c.token != "" {
+		req.Header.Set("Authorization", "Bearer "+c.token)
 
 	}
 
@@ -58,8 +59,17 @@ func (c *GithubClient) GetLastData(owner string, repo string) (*Release, error) 
 
 	defer resp.Body.Close()
 
-	//var response Response
+	fmt.Println(resp.Status)
 
-	return nil, nil
+	var release Release
+
+	err = json.NewDecoder(resp.Body).Decode(&release)
+
+	if err != nil {
+		log.Println(err)
+		return nil, err
+	}
+
+	return &release, nil
 
 }
