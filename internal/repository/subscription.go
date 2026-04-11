@@ -9,7 +9,7 @@ type SubscriptionRepository struct {
 	db *sql.DB
 }
 
-func New(db *sql.DB) *SubscriptionRepository {
+func NewSubRepository(db *sql.DB) *SubscriptionRepository {
 	return &SubscriptionRepository{db: db}
 }
 
@@ -30,4 +30,19 @@ func (r *SubscriptionRepository) Confirm(ctx context.Context, subscriptionID int
 
 }
 
-func (r *SubscriptionRepository) Delete()
+func (r *SubscriptionRepository) Delete(ctx context.Context, email string, repository string) error {
+
+	_, err := r.db.ExecContext(ctx, `DELETE FROM subscriptions WHERE email = $1 AND repository = $2`,
+		email, repository,
+	)
+	return err
+
+}
+
+func (r *SubscriptionRepository) UpdateLastSeenTag(ctx context.Context, id int, tag string) error {
+	_, err := r.db.ExecContext(ctx, `UPDATE subscriptions SET last_seen_tag = $1 WHERE id = $2`,
+
+		tag, id,
+	)
+	return err
+}
