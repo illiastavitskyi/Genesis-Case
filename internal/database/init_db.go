@@ -30,3 +30,25 @@ func DatabaseInitializer() (*sql.DB, error) {
 	log.Println("pinged db")
 	return conn, nil
 }
+
+func CreateTables(db *sql.DB) error {
+	tables, err := os.ReadFile("001_create_tables.up.sql")
+	if err != nil {
+		log.Println("can't create tables", err)
+		return err
+
+	}
+
+	_, err = db.Exec(string(tables))
+
+	if err != nil {
+		log.Println("can't create tables", err)
+		return err
+
+	}
+
+	log.Println("tables was created")
+
+	return nil
+
+}
