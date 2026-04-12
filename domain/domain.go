@@ -14,6 +14,6 @@ type Token struct {
 }
 
 type Release struct {
-	TagName     string
-	PublishedAt string
+	TagName     string `json:"tag_name"`
+	PublishedAt string `json:"published_at"`
 }

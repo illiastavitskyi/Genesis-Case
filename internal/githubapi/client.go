@@ -5,16 +5,12 @@ import (
 	"fmt"
 	"log"
 	"net/http"
+	"se-case/domain"
 )
 
 type GithubClient struct {
 	httpClient *http.Client
 	token      string
-}
-
-type Release struct {
-	TagName     string `json:"tag_name"`
-	PublishedAt string `json:"published_at"`
 }
 
 type Request struct {
@@ -31,7 +27,7 @@ func Create(token string) *GithubClient {
 
 }
 
-func (c *GithubClient) GetLastData(owner string, repo string) (*Release, error) {
+func (c *GithubClient) GetLastData(owner string, repo string) (*domain.Release, error) {
 
 	link := fmt.Sprintf("https://api.github.com/repos/%s/%s/releases/latest", owner, repo)
 
@@ -61,7 +57,7 @@ func (c *GithubClient) GetLastData(owner string, repo string) (*Release, error) 
 
 	fmt.Println(resp.Status)
 
-	var release Release
+	var release domain.Release
 
 	err = json.NewDecoder(resp.Body).Decode(&release)
 
