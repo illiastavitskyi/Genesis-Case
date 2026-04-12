@@ -3,6 +3,8 @@ package repository
 import (
 	"context"
 	"database/sql"
+	"log"
+	"se-case/domain"
 )
 
 type SubscriptionRepository struct {
@@ -45,4 +47,31 @@ func (r *SubscriptionRepository) UpdateLastSeenTag(ctx context.Context, id int, 
 		tag, id,
 	)
 	return err
+}
+
+func (r *SubscriptionRepository) GetAllActive(ctx context.Context) ([]domain.Subscription, error) {
+
+	rows, err := r.db.QueryContext(ctx, `SELECT id, repository, email, last_seen_tag FROM subscriptions WHERE confirmed = TRUE`)
+
+	if err != nil {
+		log.Println(err)
+		return nil, err
+	}
+	defer rows.Close()
+
+	var subs []domain.Subscription
+
+	for rows.Next() {
+		var sub domain.Subscription
+		err := rows.Scan(&sub.ID, &sub.Repository, &sub.Email, &sub.LastSeenTag)
+		if err != nil {
+			log.Println(err)
+			return nil, err
+		}
+		subs = append(subs, sub)
+
+	}
+
+	return subs, nil
+
 }
