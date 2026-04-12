@@ -5,6 +5,7 @@ import (
 	"errors"
 	"net/http"
 	"se-case/internal/service"
+	"strings"
 )
 
 type Handler struct {
@@ -44,6 +45,36 @@ func (h *Handler) Subscribe(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "your repository not found", http.StatusNotFound)
 	case err != nil:
 		http.Error(w, "internal error", http.StatusInternalServerError)
+	}
+
+	w.WriteHeader(http.StatusOK)
+
+}
+
+func (h *Handler) Confirm(w http.ResponseWriter, r *http.Request) {
+
+	if r.Method != http.MethodGet {
+		http.Error(w, "error method not allowed", http.StatusBadRequest)
+		return
+	}
+
+	token := strings.TrimPrefix(r.URL.Path, "/api/confirm/")
+
+	if token == "" {
+		http.Error(w, "invalid token", http.StatusBadRequest)
+		return
+	}
+
+	err := h.service.ConfirmSubscription(r.Context(), token)
+
+	if errors.Is(err, service.TokenNotFound) {
+		http.Error(w, "token not found", http.StatusNotFound)
+		return
+	}
+
+	if err != nil {
+		http.Error(w, "internal error", http.StatusInternalServerError)
+		return
 	}
 
 	w.WriteHeader(http.StatusOK)
