@@ -43,6 +43,10 @@ func NewService(repo SubscriptionRepository, githubClient GithubClient) *Service
 func (s *Service) Subsrcibe(ctx context.Context, email string, repo string) error {
 
 	parts := strings.Split(repo, "/")
+	if len(parts) != 2 {
+		return ErrInvalidData
+
+	}
 	owner := parts[0]
 	repos := parts[1]
 	if owner == "" || repos == "" {
