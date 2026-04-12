@@ -49,9 +49,6 @@ func (h *Handler) Subscribe(w http.ResponseWriter, r *http.Request) {
 	err := h.service.Subsrcibe(r.Context(), req.Email, req.Repo)
 
 	switch {
-	case errors.Is(err, service.ErrAlreadySubscribed):
-		http.Error(w, "email already subscribed to this repository", http.StatusConflict)
-		return
 	case errors.Is(err, service.ErrInvalidData):
 		http.Error(w, "error invalid data", http.StatusBadRequest)
 		return

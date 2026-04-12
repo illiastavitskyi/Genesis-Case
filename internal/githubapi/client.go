@@ -65,7 +65,7 @@ func (c *GithubClient) GetLastData(owner string, repo string) (*domain.Release, 
 	case http.StatusOK:
 	case http.StatusNotFound:
 		return nil, ErrNotFound
-	case http.StatusTooManyRequests:
+	case http.StatusTooManyRequests, http.StatusForbidden:
 		return nil, ErrRateLimit
 	default:
 		return nil, fmt.Errorf("unexpected error %d", resp.StatusCode)
