@@ -57,6 +57,7 @@ func (s *Service) Subsrcibe(ctx context.Context, email string, repo string) erro
 
 	if err != nil {
 		log.Println(err)
+		return err
 	}
 
 	if release == nil {
@@ -65,7 +66,7 @@ func (s *Service) Subsrcibe(ctx context.Context, email string, repo string) erro
 
 	log.Println("repository with release found, you subscribed!!")
 
-	id, err := s.repo.Create(ctx, email, repos)
+	id, err := s.repo.Create(ctx, email, repo)
 	if err != nil {
 		return err
 	}
