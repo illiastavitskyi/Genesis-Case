@@ -31,16 +31,27 @@ func (h *Handler) Subscribe(w http.ResponseWriter, r *http.Request) {
 
 	var req SubscribeRequest
 
-	err := json.NewDecoder(r.Body).Decode(&req)
-
-	if err != nil {
-		http.Error(w, "invalid json", http.StatusBadRequest)
-		return
+	if r.Header.Get("Content-Type") == "application/x-www-form-urlencoded" || r.Header.Get("Content-Type") == "multipart/form-data" {
+		if err := r.ParseForm(); err != nil {
+			http.Error(w, "invalid form data", http.StatusBadRequest)
+			return
+		}
+		req.Email = r.FormValue("email")
+		req.Repo = r.FormValue("repo")
+	} else {
+		err := json.NewDecoder(r.Body).Decode(&req)
+		if err != nil {
+			http.Error(w, "invalid json", http.StatusBadRequest)
+			return
+		}
 	}
 
-	err = h.service.Subsrcibe(r.Context(), req.Email, req.Repo)
+	err := h.service.Subsrcibe(r.Context(), req.Email, req.Repo)
 
 	switch {
+	case errors.Is(err, service.ErrAlreadySubscribed):
+		http.Error(w, "email already subscribed to this repository", http.StatusConflict)
+		return
 	case errors.Is(err, service.ErrInvalidData):
 		http.Error(w, "error invalid data", http.StatusBadRequest)
 		return
