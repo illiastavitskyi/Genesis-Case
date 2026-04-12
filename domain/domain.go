@@ -12,3 +12,8 @@ type Token struct {
 	ID             string
 	SubscriptionID int
 }
+
+type Release struct {
+	TagName     string
+	PublishedAt string
+}
