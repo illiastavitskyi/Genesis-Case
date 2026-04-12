@@ -45,6 +45,13 @@ func (n *Notifier) SendConfirmation(email string, token string) error {
 
 }
 
-func (n *Notifier) SendRelease() {
+func (n *Notifier) SendRelease(email string, repo string, tag string) error {
+
+	m := gomail.NewMessage()
+	m.SetHeader("From", n.sender)
+	m.SetHeader("To", email)
+	m.SetHeader("Subject", "New release")
+	m.SetBody("text/plain", fmt.Sprintf("New release in  repository %s, %s", repo, tag))
+	return n.dialer.DialAndSend(m)
 
 }
