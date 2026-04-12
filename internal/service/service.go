@@ -7,13 +7,15 @@ import (
 	"se-case/domain"
 	"se-case/internal/githubapi"
 	"strings"
+
+	"github.com/google/uuid"
 )
 
 var ErrInvalidData = errors.New("error invalid data")
 var ErrRepositoryNotFound = errors.New("error repository with release not found")
 
 type SubscriptionRepository interface {
-	Create(ctx context.Context, email, repo string) error
+	Create(ctx context.Context, email, repo string) (int, error)
 	Confirm(ctx context.Context, id int) error
 	Delete(ctx context.Context, email, repo string) error
 	CreateToken(ctx context.Context, token string, id int) error
@@ -58,9 +60,12 @@ func (s *Service) Subsrcibe(ctx context.Context, email string, repo string) erro
 
 	log.Println("repository with release found, you subscribed!!")
 
-	err = s.repo.Create(ctx, email, repo)
+	id, err := s.repo.Create(ctx, email, repos)
 	if err != nil {
 		return err
 	}
+
+	token := uuid.New().String()
+	err = s.repo.CreateToken(ctx, token, id)
 	return nil
 }
