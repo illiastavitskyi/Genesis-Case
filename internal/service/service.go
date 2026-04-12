@@ -13,6 +13,7 @@ import (
 
 var ErrInvalidData = errors.New("error invalid data")
 var ErrRepositoryNotFound = errors.New("error repository with release not found")
+var TokenNotFound = errors.New("error token not found")
 
 type SubscriptionRepository interface {
 	Create(ctx context.Context, email, repo string) (int, error)
@@ -66,6 +67,16 @@ func (s *Service) Subsrcibe(ctx context.Context, email string, repo string) erro
 	}
 
 	token := uuid.New().String()
-	err = s.repo.CreateToken(ctx, token, id)
-	return nil
+	return s.repo.CreateToken(ctx, token, id)
+
+}
+
+func (s *Service) ConfirmSubscription(ctx context.Context, token string) error {
+	user, err := s.repo.GetByToken(ctx, token)
+
+	if err != nil {
+		return TokenNotFound
+	}
+
+	return s.repo.Confirm(ctx, user.SubscriptionID)
 }
