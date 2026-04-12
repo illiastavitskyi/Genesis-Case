@@ -16,9 +16,9 @@ var ErrRepositoryNotFound = errors.New("error repository with release not found"
 var TokenNotFound = errors.New("error token not found")
 
 type SubscriptionRepository interface {
-	Create(ctx context.Context, email, repo string) (int, error)
+	Create(ctx context.Context, email string, repo string) (int, error)
 	Confirm(ctx context.Context, id int) error
-	Delete(ctx context.Context, email, repo string) error
+	Delete(ctx context.Context, id int) error
 	CreateToken(ctx context.Context, token string, id int) error
 	GetByToken(ctx context.Context, token string) (domain.Token, error)
 	GetAllByEmail(ctx context.Context, email string) ([]domain.Subscription, error)
@@ -45,7 +45,7 @@ func (s *Service) Subsrcibe(ctx context.Context, email string, repo string) erro
 	parts := strings.Split(repo, "/")
 	owner := parts[0]
 	repos := parts[1]
-	if owner == "" && repos == "" {
+	if owner == "" || repos == "" {
 		return ErrInvalidData
 	}
 
@@ -72,11 +72,21 @@ func (s *Service) Subsrcibe(ctx context.Context, email string, repo string) erro
 }
 
 func (s *Service) ConfirmSubscription(ctx context.Context, token string) error {
-	user, err := s.repo.GetByToken(ctx, token)
+	tk, err := s.repo.GetByToken(ctx, token)
 
 	if err != nil {
 		return TokenNotFound
 	}
 
-	return s.repo.Confirm(ctx, user.SubscriptionID)
+	return s.repo.Confirm(ctx, tk.SubscriptionID)
+}
+
+func (s *Service) Unsubscribe(ctx context.Context, token string) error {
+	tk, err := s.repo.GetByToken(ctx, token)
+	if err != nil {
+		return TokenNotFound
+	}
+
+	return s.repo.Delete(ctx, tk.SubscriptionID)
+
 }
