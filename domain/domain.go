@@ -1,11 +1,11 @@
 package domain
 
 type Subscription struct {
-	ID          int
-	Repository  string
-	Email       string
-	LastSeenTag string
-	Confirmed   bool
+	ID          int `json:"-"`
+	Repository  string `json:"repo"`
+	Email       string `json:"email"`
+	LastSeenTag string `json:"last_seen_tag"`
+	Confirmed   bool `json:"confirmed"`
 }
 
 type Token struct {
