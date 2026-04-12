@@ -15,13 +15,12 @@ func NewSubRepository(db *sql.DB) *SubscriptionRepository {
 	return &SubscriptionRepository{db: db}
 }
 
-func (r *SubscriptionRepository) Create(ctx context.Context, email string, repo string) error {
-
-	_, err := r.db.ExecContext(ctx, `INSERT INTO subscriptions (repository, email)
-	VALUES ($1, $2)`,
+func (r *SubscriptionRepository) Create(ctx context.Context, email string, repo string) (int, error) {
+	var id int
+	err := r.db.QueryRowContext(ctx, `INSERT INTO subscriptions (repository, email)VALUES ($1, $2) RETURNING id`,
 		repo, email,
-	)
-	return err
+	).Scan(&id)
+	return id, err
 
 }
 
