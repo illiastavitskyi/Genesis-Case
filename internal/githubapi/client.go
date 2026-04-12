@@ -2,6 +2,7 @@ package githubapi
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"log"
 	"net/http"
@@ -26,6 +27,11 @@ func Create(token string) *GithubClient {
 	}
 
 }
+
+var (
+	ErrNotFound  = errors.New("repository not found")
+	ErrRateLimit = errors.New("github rate limit")
+)
 
 func (c *GithubClient) GetLastData(owner string, repo string) (*domain.Release, error) {
 
@@ -54,6 +60,17 @@ func (c *GithubClient) GetLastData(owner string, repo string) (*domain.Release, 
 	}
 
 	defer resp.Body.Close()
+
+	switch resp.StatusCode {
+	case http.StatusOK:
+		// ok
+	case http.StatusNotFound:
+		return nil, ErrNotFound
+	case http.StatusTooManyRequests:
+		return nil, ErrRateLimit
+	default:
+		return nil, fmt.Errorf("unexpected error %d", resp.StatusCode)
+	}
 
 	fmt.Println(resp.Status)
 
