@@ -18,7 +18,7 @@ services:
       - "5432:5432"
 
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U whitekotan"]
+      test: ["CMD-SHELL", "pg_isready -U whitekotan -d secase"]
       interval: 10s
       timeout: 5s
       retries: 5
