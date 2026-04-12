@@ -2,8 +2,15 @@ package service
 
 import (
 	"context"
+	"errors"
+	"log"
 	"se-case/domain"
+	"se-case/internal/githubapi"
+	"strings"
 )
+
+var ErrInvalidData = errors.New("error invalid data")
+var ErrRepositoryNotFound = errors.New("error repository with release not found")
 
 type SubscriptionRepository interface {
 	Create(ctx context.Context, email, repo string) error
@@ -14,13 +21,46 @@ type SubscriptionRepository interface {
 	GetAllByEmail(ctx context.Context, email string) ([]domain.Subscription, error)
 }
 
-type Service struct {
-	repo SubscriptionRepository
+type GithubClient interface {
+	GetLastData(owner, repo string) (*githubapi.Release, error)
 }
 
-func Create(repo SubscriptionRepository) *Service {
+type Service struct {
+	repo         SubscriptionRepository
+	githubClient GithubClient
+}
+
+func NewService(repo SubscriptionRepository, githubClient GithubClient) *Service {
 	return &Service{
-		repo: repo,
+		repo:         repo,
+		githubClient: githubClient,
+	}
+}
+
+func (s *Service) Subsrcibe(ctx context.Context, email string, repo string) error {
+
+	parts := strings.Split(repo, "/")
+	owner := parts[0]
+	repos := parts[1]
+	if owner == "" && repos == "" {
+		return ErrInvalidData
 	}
 
+	release, err := s.githubClient.GetLastData(owner, repos)
+
+	if err != nil {
+		log.Println(err)
+	}
+
+	if release == nil {
+		return ErrRepositoryNotFound
+	}
+
+	log.Println("repository with release found, you subscribed!!")
+
+	err = s.repo.Create(ctx, email, repo)
+	if err != nil {
+		return err
+	}
+	return nil
 }
