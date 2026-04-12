@@ -1,6 +1,7 @@
 package notifier
 
 import (
+	"fmt"
 	"log"
 	"os"
 	"strconv"
@@ -30,7 +31,17 @@ func CreateNotifier() (*Notifier, error) {
 	}, nil
 }
 
-func (n *Notifier) SendConfirmation() {
+func (n *Notifier) SendConfirmation(email string, token string) error {
+
+	projectUrl := os.Getenv("PROJECT_URL")
+
+	link := fmt.Sprintf("%s/api/confirm/%s", projectUrl, token)
+	m := gomail.NewMessage()
+	m.SetHeader("From", n.sender)
+	m.SetHeader("To", email)
+	m.SetHeader("Subject", "Confirm subsription")
+	m.SetBody("text/plain", fmt.Sprintf("confirm you subscription %s", link))
+	return n.dialer.DialAndSend(m)
 
 }
 
