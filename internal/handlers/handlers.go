@@ -80,3 +80,33 @@ func (h *Handler) Confirm(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusOK)
 
 }
+
+func (h *Handler) Unsubscribe(w http.ResponseWriter, r *http.Request) {
+
+	if r.Method != http.MethodGet {
+		http.Error(w, "error method not allowed", http.StatusBadRequest)
+		return
+	}
+
+	token := strings.TrimPrefix(r.URL.Path, "/api/unsubscribe/")
+
+	if token == "" {
+		http.Error(w, "invalid token", http.StatusBadRequest)
+		return
+	}
+
+	err := h.service.Unsubscribe(r.Context(), token)
+
+	if errors.Is(err, service.TokenNotFound) {
+		http.Error(w, "token not found", http.StatusNotFound)
+		return
+	}
+
+	if err != nil {
+		http.Error(w, "internal error", http.StatusInternalServerError)
+		return
+	}
+
+	w.WriteHeader(http.StatusOK)
+
+}
