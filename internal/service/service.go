@@ -17,3 +17,10 @@ type SubscriptionRepository interface {
 type Service struct {
 	repo SubscriptionRepository
 }
+
+func Create(repo SubscriptionRepository) *Service {
+	return &Service{
+		repo: repo,
+	}
+
+}
