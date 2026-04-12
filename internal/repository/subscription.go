@@ -31,10 +31,10 @@ func (r *SubscriptionRepository) Confirm(ctx context.Context, subscriptionID int
 
 }
 
-func (r *SubscriptionRepository) Delete(ctx context.Context, email string, repository string) error {
+func (r *SubscriptionRepository) Delete(ctx context.Context, id int) error {
 
-	_, err := r.db.ExecContext(ctx, `DELETE FROM subscriptions WHERE email = $1 AND repository = $2`,
-		email, repository,
+	_, err := r.db.ExecContext(ctx, `DELETE FROM subscriptions WHERE id = $1`,
+		id,
 	)
 	return err
 
