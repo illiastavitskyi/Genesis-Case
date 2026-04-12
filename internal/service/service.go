@@ -95,3 +95,8 @@ func (s *Service) Unsubscribe(ctx context.Context, token string) error {
 	return s.repo.Delete(ctx, tk.SubscriptionID)
 
 }
+
+func (s *Service) GetAllSubscriptions(ctx context.Context, email string) ([]domain.Subscription, error) {
+
+	return s.repo.GetAllByEmail(ctx, email)
+}
