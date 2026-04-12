@@ -102,3 +102,22 @@ func (r *SubscriptionRepository) GetAllByEmail(ctx context.Context, email string
 
 	return subs, nil
 }
+
+func (r *SubscriptionRepository) CreateToken(ctx context.Context, token string, subscriptionID int) error {
+	_, err := r.db.ExecContext(ctx, `INSERT INTO tokens (id, subscription_id) VALUES ($1, $2)`,
+		token, subscriptionID,
+	)
+	return err
+}
+
+func (r *SubscriptionRepository) GetByToken(ctx context.Context, token string) (domain.Token, error) {
+	var t domain.Token
+	err := r.db.QueryRowContext(ctx,
+		`SELECT id, subscription_id FROM tokens WHERE id = $1`,
+		token,
+	).Scan(&t.ID, &t.SubscriptionID)
+	if err != nil {
+		return domain.Token{}, err
+	}
+	return t, nil
+}
