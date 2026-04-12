@@ -32,7 +32,7 @@ func DatabaseInitializer() (*sql.DB, error) {
 }
 
 func CreateTables(db *sql.DB) error {
-	tables, err := os.ReadFile("001_create_tables.up.sql")
+	tables, err := os.ReadFile("migrations/001_create_tables.up.sql")
 	if err != nil {
 		log.Println("can't create tables", err)
 		return err
