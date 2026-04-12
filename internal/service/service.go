@@ -5,7 +5,6 @@ import (
 	"errors"
 	"log"
 	"se-case/domain"
-	"se-case/internal/githubapi"
 	"strings"
 
 	"github.com/google/uuid"
@@ -25,18 +24,25 @@ type SubscriptionRepository interface {
 }
 
 type GithubClient interface {
-	GetLastData(owner, repo string) (*githubapi.Release, error)
+	GetLastData(owner, repo string) (*domain.Release, error)
+}
+
+type Notifier interface {
+	SendConfirmation(email, token string) error
+	SendRelease(email string, repo string, tag string) error
 }
 
 type Service struct {
 	repo         SubscriptionRepository
 	githubClient GithubClient
+	notifier     Notifier
 }
 
-func NewService(repo SubscriptionRepository, githubClient GithubClient) *Service {
+func NewService(repo SubscriptionRepository, githubClient GithubClient, notifier Notifier) *Service {
 	return &Service{
 		repo:         repo,
 		githubClient: githubClient,
+		notifier:     notifier,
 	}
 }
 
@@ -72,7 +78,11 @@ func (s *Service) Subsrcibe(ctx context.Context, email string, repo string) erro
 	}
 
 	token := uuid.New().String()
-	return s.repo.CreateToken(ctx, token, id)
+	err = s.repo.CreateToken(ctx, token, id)
+	if err != nil {
+		return err
+	}
+	return s.notifier.SendConfirmation(email, token)
 
 }
 
