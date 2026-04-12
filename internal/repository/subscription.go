@@ -75,3 +75,30 @@ func (r *SubscriptionRepository) GetAllActive(ctx context.Context) ([]domain.Sub
 	return subs, nil
 
 }
+
+func (r *SubscriptionRepository) GetAllByEmail(ctx context.Context, email string) ([]domain.Subscription, error) {
+	rows, err := r.db.QueryContext(ctx, `SELECT id, repository, email, last_seen_tag FROM subscriptions WHERE email = $1 AND confirmed = TRUE`,
+		email,
+	)
+
+	if err != nil {
+		log.Println(err)
+		return nil, err
+	}
+
+	defer rows.Close()
+	var subs []domain.Subscription
+
+	for rows.Next() {
+		var sub domain.Subscription
+		err := rows.Scan(&sub.ID, &sub.Repository, &sub.Email, &sub.LastSeenTag)
+		if err != nil {
+			log.Println(err)
+			return nil, err
+		}
+		subs = append(subs, sub)
+
+	}
+
+	return subs, nil
+}
