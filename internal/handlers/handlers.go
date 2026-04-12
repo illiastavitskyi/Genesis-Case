@@ -5,6 +5,7 @@ import (
 	"errors"
 	"net/http"
 	"net/mail"
+	"se-case/internal/githubapi"
 	"se-case/internal/service"
 	"strings"
 )
@@ -44,6 +45,10 @@ func (h *Handler) Subscribe(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "error invalid data", http.StatusBadRequest)
 	case errors.Is(err, service.ErrRepositoryNotFound):
 		http.Error(w, "your repository not found", http.StatusNotFound)
+	case errors.Is(err, githubapi.ErrNotFound):
+		http.Error(w, "repository not found", http.StatusNotFound)
+	case errors.Is(err, githubapi.ErrRateLimit):
+		http.Error(w, "github rate limit", http.StatusTooManyRequests)
 	case err != nil:
 		http.Error(w, "internal error", http.StatusInternalServerError)
 	}

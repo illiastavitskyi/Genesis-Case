@@ -63,7 +63,6 @@ func (c *GithubClient) GetLastData(owner string, repo string) (*domain.Release, 
 
 	switch resp.StatusCode {
 	case http.StatusOK:
-		// ok
 	case http.StatusNotFound:
 		return nil, ErrNotFound
 	case http.StatusTooManyRequests:
