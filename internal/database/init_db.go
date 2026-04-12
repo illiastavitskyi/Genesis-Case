@@ -4,6 +4,8 @@ import (
 	"database/sql"
 	"log"
 	"os"
+	"path/filepath"
+	"sort"
 
 	_ "github.com/jackc/pgx/v5/stdlib"
 )
@@ -32,23 +34,29 @@ func DatabaseInitializer() (*sql.DB, error) {
 }
 
 func CreateTables(db *sql.DB) error {
-	tables, err := os.ReadFile("migrations/001_create_tables.up.sql")
+	matches, err := filepath.Glob("migrations/*.up.sql")
 	if err != nil {
-		log.Println("can't create tables", err)
+		log.Println("can't find migrations", err)
 		return err
+	}
+	sort.Strings(matches)
 
+	for _, match := range matches {
+		tables, err := os.ReadFile(match)
+		if err != nil {
+			log.Println("can't read migration", match, err)
+			return err
+		}
+
+		_, err = db.Exec(string(tables))
+		if err != nil {
+			log.Println("can't execute migration", match, err)
+			return err
+		}
+		log.Println("executed migration:", match)
 	}
 
-	_, err = db.Exec(string(tables))
-
-	if err != nil {
-		log.Println("can't create tables", err)
-		return err
-
-	}
-
-	log.Println("tables was created")
-
+	log.Println("all tables created / migrations run")
 	return nil
 
 }
