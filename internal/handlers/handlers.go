@@ -43,14 +43,19 @@ func (h *Handler) Subscribe(w http.ResponseWriter, r *http.Request) {
 	switch {
 	case errors.Is(err, service.ErrInvalidData):
 		http.Error(w, "error invalid data", http.StatusBadRequest)
+		return
 	case errors.Is(err, service.ErrRepositoryNotFound):
 		http.Error(w, "your repository not found", http.StatusNotFound)
+		return
 	case errors.Is(err, githubapi.ErrNotFound):
 		http.Error(w, "repository not found", http.StatusNotFound)
+		return
 	case errors.Is(err, githubapi.ErrRateLimit):
 		http.Error(w, "github rate limit", http.StatusTooManyRequests)
+		return
 	case err != nil:
 		http.Error(w, "internal error", http.StatusInternalServerError)
+		return
 	}
 
 	w.WriteHeader(http.StatusOK)
